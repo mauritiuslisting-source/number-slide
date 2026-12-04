@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,3 +30,10 @@ jobs:
         with:
           name: NumberSlide-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish APK to the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk NumberSlide.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest NumberSlide.apk --title "Number Slide (latest build)" --notes "Debug APK built from ${GITHUB_SHA::7}. Download NumberSlide.apk on your phone and open it to install."
