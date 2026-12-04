@@ -28,6 +28,16 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     var best by mutableStateOf<Best?>(null); private set
     var musicOn by mutableStateOf(prefs.getBoolean("music_on", true)); private set
 
+    var soundsOn by mutableStateOf(prefs.getBoolean("sounds_on", true)); private set
+
+    /** Set by the activity to play a sound whenever tiles slide. */
+    var onSlide: (() -> Unit)? = null
+
+    fun toggleSounds() {
+        soundsOn = !soundsOn
+        prefs.edit().putBoolean("sounds_on", soundsOn).apply()
+    }
+
     fun toggleMusic() {
         musicOn = !musicOn
         prefs.edit().putBoolean("music_on", musicOn).apply()
@@ -65,6 +75,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
         if (moved == 0) return
         board = next
         moves += moved
+        onSlide?.invoke()
         if (runningSince == null && !paused) startClock()
         if (board.isSolved) finish()
     }

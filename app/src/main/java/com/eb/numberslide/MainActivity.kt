@@ -70,12 +70,16 @@ private val Muted = Color(0xFF9FB0C6)
 class MainActivity : ComponentActivity() {
     private val vm: GameViewModel by viewModels()
     private lateinit var music: MusicPlayer
+    private lateinit var sounds: SoundEffects
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         music = MusicPlayer(applicationContext)
+        sounds = SoundEffects(applicationContext)
+        vm.onSlide = { sounds.playMove() }
         setContent {
             LaunchedEffect(vm.musicOn) { music.setEnabled(vm.musicOn) }
+            LaunchedEffect(vm.soundsOn) { sounds.enabled = vm.soundsOn }
             MaterialTheme(colorScheme = darkColorScheme(primary = TileColor, background = Bg)) {
                 Surface(Modifier.fillMaxSize(), color = Bg) { GameScreen(vm) }
             }
@@ -90,6 +94,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         music.release()
+        sounds.release()
+        vm.onSlide = null
         super.onDestroy()
     }
 
@@ -108,7 +114,13 @@ fun GameScreen(vm: GameViewModel) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text("Number Slide", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                TextButton(
+                    onClick = { vm.toggleSounds() },
+                    modifier = Modifier.align(Alignment.CenterStart),
+                ) {
+                    Text(if (vm.soundsOn) "🔊" else "🔇", fontSize = 22.sp)
+                }
+                Text("Number Slide", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                 TextButton(
                     onClick = { vm.toggleMusic() },
                     modifier = Modifier.align(Alignment.CenterEnd),
