@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.NumberSlide" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#FF1E2A3A</item>
+        <item name="android:navigationBarColor">#FF1E2A3A</item>
+        <item name="android:windowBackground">@color/bg</item>
+    </style>
+    <color name="bg">#FF1E2A3A</color>
+    <color name="ic_bg">#FF1E2A3A</color>
+</resources>
