@@ -37,8 +37,10 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
@@ -51,6 +53,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,10 +69,13 @@ private val Muted = Color(0xFF9FB0C6)
 
 class MainActivity : ComponentActivity() {
     private val vm: GameViewModel by viewModels()
+    private lateinit var music: MusicPlayer
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        music = MusicPlayer(applicationContext)
         setContent {
+            LaunchedEffect(vm.musicOn) { music.setEnabled(vm.musicOn) }
             MaterialTheme(colorScheme = darkColorScheme(primary = TileColor, background = Bg)) {
                 Surface(Modifier.fillMaxSize(), color = Bg) { GameScreen(vm) }
             }
@@ -79,10 +85,17 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         vm.resume()
+        music.onForeground()
+    }
+
+    override fun onDestroy() {
+        music.release()
+        super.onDestroy()
     }
 
     override fun onPause() {
         vm.pause()
+        music.onBackground()
         super.onPause()
     }
 }
@@ -94,7 +107,20 @@ fun GameScreen(vm: GameViewModel) {
             Modifier.widthIn(max = 520.dp).fillMaxWidth().padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("Number Slide", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text("Number Slide", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                TextButton(
+                    onClick = { vm.toggleMusic() },
+                    modifier = Modifier.align(Alignment.CenterEnd),
+                ) {
+                    Text(
+                        "♪",
+                        color = if (vm.musicOn) TileColor else Muted,
+                        fontSize = 26.sp,
+                        textDecoration = if (vm.musicOn) null else TextDecoration.LineThrough,
+                    )
+                }
+            }
             Spacer(Modifier.height(16.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

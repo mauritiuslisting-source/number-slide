@@ -26,6 +26,12 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
     var won by mutableStateOf(false); private set
     var newRecord by mutableStateOf(false); private set
     var best by mutableStateOf<Best?>(null); private set
+    var musicOn by mutableStateOf(prefs.getBoolean("music_on", true)); private set
+
+    fun toggleMusic() {
+        musicOn = !musicOn
+        prefs.edit().putBoolean("music_on", musicOn).apply()
+    }
 
     val size: Int get() = board.size
 
